@@ -314,6 +314,24 @@ async def get_current_active_superuser(user: User = Depends(get_current_user)) -
     return result
 
 
+async def get_current_active_developer(user: User = Depends(get_current_user)) -> User | UserRead:
+    if not user.is_active or getattr(user, "role", "client") not in ["developer", "admin"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="The user doesn't have developer privileges",
+        )
+    return user
+
+
+async def get_current_active_client(user: User = Depends(get_current_user)) -> User | UserRead:
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User account is inactive",
+        )
+    return user
+
+
 def add_base64_padding(value: str) -> str:
     """Add base64 padding characters if needed.
 

@@ -12,7 +12,7 @@ from lfx.services.deps import injectable_session_scope, injectable_session_scope
 from lfx.utils.validate_cloud import raise_error_if_astra_cloud_disable_component
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from langflow.services.auth.utils import get_current_active_user, get_current_active_user_mcp
+from langflow.services.auth.utils import get_current_active_user, get_current_active_user_mcp, get_current_active_developer
 from langflow.services.database.models.flow.model import Flow
 from langflow.services.database.models.user.model import User
 from langflow.services.store.utils import get_lf_version_from_pypi
@@ -28,6 +28,7 @@ MAX_PAGE_SIZE = 50
 MIN_PAGE_SIZE = 1
 
 CurrentActiveUser = Annotated[User, Depends(get_current_active_user)]
+CurrentActiveDeveloper = Annotated[User, Depends(get_current_active_developer)]
 CurrentActiveMCPUser = Annotated[User, Depends(get_current_active_user_mcp)]
 # DbSession with auto-commit for write operations
 DbSession = Annotated[AsyncSession, Depends(injectable_session_scope)]

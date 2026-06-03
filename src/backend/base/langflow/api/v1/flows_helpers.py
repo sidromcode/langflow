@@ -355,7 +355,9 @@ async def _read_flow(
     user_id: UUID,
 ):
     """Read a flow."""
-    stmt = select(Flow).where(Flow.id == flow_id).where(Flow.user_id == user_id)
+    stmt = select(Flow).where(Flow.id == flow_id).where(
+        (Flow.user_id == user_id) | (Flow.publishing_status == "published")
+    )
 
     return (await session.exec(stmt)).first()
 

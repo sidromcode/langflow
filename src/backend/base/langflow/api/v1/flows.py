@@ -17,6 +17,7 @@ from sqlmodel import and_, col, select
 
 from langflow.api.utils import (
     CurrentActiveUser,
+    CurrentActiveDeveloper,
     DbSession,
     cascade_delete_flow,
     normalize_code_for_import,
@@ -91,7 +92,7 @@ async def create_flow(
     *,
     session: DbSession,
     flow: FlowCreate,
-    current_user: CurrentActiveUser,
+    current_user: CurrentActiveDeveloper,
     storage_service: Annotated[StorageService, Depends(get_storage_service)],
 ):
     try:
@@ -133,7 +134,11 @@ async def read_flows(
         if not folder_id:
             folder_id = default_folder_id
 
-        if auth_settings.AUTO_LOGIN:
+        is_client = getattr(current_user, "role", "client") == "client"
+
+        if is_client:
+            stmt = select(Flow).where(Flow.publishing_status == "published")
+        elif auth_settings.AUTO_LOGIN:
             stmt = select(Flow).where(
                 (Flow.user_id == None) | (Flow.user_id == current_user.id)  # noqa: E711
             )
@@ -214,7 +219,7 @@ async def update_flow(
     session: DbSession,
     flow_id: UUID,
     flow: FlowUpdate,
-    current_user: CurrentActiveUser,
+    current_user: CurrentActiveDeveloper,
     storage_service: Annotated[StorageService, Depends(get_storage_service)],
 ):
     """Update a flow."""
@@ -266,7 +271,7 @@ async def upsert_flow(
     session: DbSession,
     flow_id: UUID,
     flow: FlowCreate,
-    current_user: CurrentActiveUser,
+    current_user: CurrentActiveDeveloper,
     storage_service: Annotated[StorageService, Depends(get_storage_service)],
 ):
     """Create or update a flow with a specific ID (upsert).
@@ -346,7 +351,7 @@ async def delete_flow(
     *,
     session: DbSession,
     flow_id: UUID,
-    current_user: CurrentActiveUser,
+    current_user: CurrentActiveDeveloper,
 ):
     """Delete a flow."""
     flow = await _read_flow(
@@ -370,7 +375,7 @@ async def create_flows(
     *,
     session: DbSession,
     flow_list: FlowListCreate,
-    current_user: CurrentActiveUser,
+    current_user: CurrentActiveDeveloper,
 ):
     """Create multiple new flows."""
     # Guard against duplicate IDs up-front so callers get a clean 422 instead
@@ -408,7 +413,7 @@ async def upload_file(
     *,
     session: DbSession,
     file: Annotated[UploadFile | None, File()] = None,
-    current_user: CurrentActiveUser,
+    current_user: CurrentActiveDeveloper,
     folder_id: UUID | None = None,
     storage_service: Annotated[StorageService, Depends(get_storage_service)],
 ):
@@ -464,7 +469,7 @@ async def upload_file(
 @router.delete("/")
 async def delete_multiple_flows(
     flow_ids: list[UUID],
-    user: CurrentActiveUser,
+    user: CurrentActiveDeveloper,
     db: DbSession,
 ):
     """Delete multiple flows by their IDs."""
@@ -503,7 +508,7 @@ async def delete_multiple_flows(
 @router.post("/download/", status_code=200)
 async def download_multiple_file(
     flow_ids: list[UUID],
-    user: CurrentActiveUser,
+    user: CurrentActiveDeveloper,
     db: DbSession,
 ):
     """Download all flows as a zip file."""

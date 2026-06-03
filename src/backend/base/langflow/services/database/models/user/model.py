@@ -32,6 +32,7 @@ class User(SQLModel, table=True):  # type: ignore[call-arg]
     profile_image: str | None = Field(default=None, nullable=True)
     is_active: bool = Field(default=False)
     is_superuser: bool = Field(default=False)
+    role: str = Field(default="client")
     create_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     last_login_at: datetime | None = Field(default=None, nullable=True)
@@ -72,6 +73,7 @@ class User(SQLModel, table=True):  # type: ignore[call-arg]
 class UserCreate(SQLModel):
     username: str = Field()
     password: str = Field()
+    role: str = Field(default="client")
     optins: dict[str, Any] | None = Field(
         default={"github_starred": False, "dialog_dismissed": False, "discord_clicked": False}
     )
@@ -84,6 +86,7 @@ class UserRead(SQLModel):
     store_api_key: str | None = Field(nullable=True)
     is_active: bool = Field()
     is_superuser: bool = Field()
+    role: str = Field(default="client")
     create_at: datetime = Field()
     updated_at: datetime = Field()
     last_login_at: datetime | None = Field(nullable=True)
@@ -96,5 +99,6 @@ class UserUpdate(SQLModel):
     password: str | None = None
     is_active: bool | None = None
     is_superuser: bool | None = None
+    role: str | None = None
     last_login_at: datetime | None = None
     optins: dict[str, Any] | None = None

@@ -49,6 +49,17 @@ const DeleteAccountPage = lazy(() => import("./pages/DeleteAccountPage"));
 const PlaygroundPage = lazy(() => import("./pages/Playground"));
 
 const SignUp = lazy(() => import("./pages/SignUpPage"));
+const ClientDashboardPage = lazy(() => import("./pages/ClientDashboardPage"));
+
+import useAuthStore from "./stores/authStore";
+
+const ClientOrDeveloperDashboard = () => {
+  const role = useAuthStore((state) => state.userData?.role);
+  if (role === "client") {
+    return <ClientDashboardPage />;
+  }
+  return <HomePage key="flows" type="flows" />;
+};
 
 const router = createBrowserRouter(
   createRoutesFromElements([
@@ -112,7 +123,7 @@ const router = createBrowserRouter(
                   )}
                   <Route
                     path="flows/"
-                    element={<HomePage key="flows" type="flows" />}
+                    element={<ClientOrDeveloperDashboard />}
                   />
                   <Route
                     path="components/"

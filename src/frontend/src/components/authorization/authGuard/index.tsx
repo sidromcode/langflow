@@ -53,6 +53,20 @@ export const ProtectedRoute = ({ children }) => {
       />
     );
   } else {
+    const userData = useAuthStore((state) => state.userData);
+    const role = userData?.role || "client";
+    const currentPath = window.location.pathname;
+
+    if (role === "client") {
+      const isRestrictedPath =
+        currentPath.includes("/flow/") ||
+        currentPath.includes("/settings") ||
+        currentPath.includes("/admin") ||
+        currentPath.includes("/assets");
+      if (isRestrictedPath) {
+        return <CustomNavigate to="/flows" replace />;
+      }
+    }
     return children;
   }
 };

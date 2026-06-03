@@ -12,6 +12,7 @@ from langflow.api.utils.core import (
     MIN_PAGE_SIZE,
     CurrentActiveMCPUser,
     CurrentActiveUser,
+    CurrentActiveDeveloper,
     DbSession,
     DbSessionReadOnly,
     EventDeliveryType,
@@ -56,6 +57,7 @@ __all__ = [
     "CurrentActiveMCPUser",
     # Type annotations
     "CurrentActiveUser",
+    "CurrentActiveDeveloper",
     "DbSession",
     "DbSessionReadOnly",
     # Enums
